@@ -1,0 +1,181 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CP Compass • C practice</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#1f2441;font:15px/1.55 system-ui,sans-serif}header{background:white;border-bottom:1px solid #dddfea}header>div,main{max-width:1250px;margin:auto;padding:0 4%}header>div,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header>div{padding-block:16px;justify-content:space-between}strong{font-size:20px;letter-spacing:-.8px}strong b{background:#5945df;color:white;padding:6px 9px;border-radius:10px;margin-right:8px;font: bold 18px monospace}button,select,.file{font:600 14px system-ui;color:#434965;background:#fff;border:1px solid #dcdfea;padding:11px 15px;border-radius:9px;cursor:pointer;max-width:100%}button:hover,.file:hover,nav .active{background:#eeeaff;color:#5136c6}nav button{border:none}button.primary{background:#5841d8;color:white;border-color:transparent}.primary:hover{background:#4029b4}main{padding-block:28px}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(26px,4vw,35px);letter-spacing:-1.4px}h2{font-size:19px;letter-spacing:-.45px}p,small{color:#626982}small{font-size:13px}.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(310px,1fr);gap:22px;align-items:start}article,section{background:white;border:1px solid #e1e3ed;border-radius:16px;padding:22px;margin-bottom:16px;min-width:0;overflow-wrap:anywhere}section{padding:0;overflow:hidden;background:#171a30;color:white}section .row{padding:14px 16px;background:#242840;justify-content:space-between}section button,section .file{background:#343951;border:0;color:white}textarea{width:100%;display:block;background:#171a30;color:#e3ebff;resize:vertical;border:none;min-height:300px;height:42vh;padding:22px;font:15px/1.75 Consolas,monospace;tab-size:4;white-space:pre;overflow:auto}section small{color:#b8bdd9}.label{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;color:#6047ce;margin-bottom:6px}.between{justify-content:space-between}.answer{display:block;cursor:pointer;padding:10px;border:1px solid #dfe2ef;margin:7px 0;border-radius:9px;white-space:pre-wrap}.answer:has(:checked){background:#f0edff;border-color:#755dec}input,progress{accent-color:#6047de}progress{width:100%;height:12px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:15px}.cards article{margin:0}.good{color:#067455}.bad{color:#ad411b}hr{border:none;border-top:1px solid #e7e8ef;margin:16px 0}.tag{background:#e6f8f3;color:#026a55;padding:5px 10px;border-radius:20px;font-size:13px}#message{background:#fff0d4;padding:10px}footer{margin-top:24px;color:#676b86}button:focus-visible,textarea:focus-visible{outline:3px solid #948aff;outline-offset:-3px}@media(max-width:830px){.grid{grid-template-columns:100%}nav{width:100%;gap:3px}nav button{padding:9px}article{padding:16px}header>div{gap:16px}}
+#message,#draftWarning{background:#fff0d4;padding:10px}
+#message:empty,#draftWarning:empty{display:none}
+section button:hover{background:#494e6a;color:white}
+</style>
+<header><div><strong><b>&lt;/&gt;</b>CP Compass</strong><nav></nav><span class="tag">C programming</span></div></header>
+<div id="message" role="status"><div id="progressWarning"></div><div id="draftWarning"></div></div><main><div id="view"></div><footer class="row between"><small>Progress and drafts stay in this browser.</small><div class="row"><button id="demo">Load demo student</button><button id="reset">Reset progress</button></div></footer></main>
+<script>
+const bank=[["variables",1,"Which type stores a whole number?",0,"int represents integers.","int","void","float","double"],["variables",2,"What is 7 / 2 with int operands?",1,"Integer division discards the fractional part.","3.5","3","4","0"],["variables",3,"Which statement sets x to 5?",2,"The assignment operator stores a value.","x == 5;","5 = x;","x = 5;","x != 5;"],["conditions",1,"Which operator tests equality?",1,"Two equals signs compare values.","=","==","!=","+="],["conditions",2,"When does if (x) enter its body?",2,"C treats every nonzero value as true.","Only if x is 1","Only if x is positive","When x is nonzero","When x is zero"],["conditions",3,"Which operator means logical AND?",0,"Both operands must be true for && to return 1.","&&","||","!","|"],["loops",1,"How often does for (int i=0; i<3; i++) run its body without a break?",2,"The body runs for 0, 1 and 2.","1","2","3","4"],["loops",2,"Which loop checks its condition after its body?",1,"A do-while executes its body at least once.","while","do-while","for","if"],["loops",3,"What does break do directly inside a loop?",3,"Control continues after the nearest enclosing loop.","Restarts it","Skips one statement","Exits the program","Exits the loop"],["arrays",1,"What is the first index of a C array?",0,"Array indexing starts at zero.","0","1","-1","Depends on size"],["arrays",2,"Which is the last valid index of int a[5]?",2,"Five elements occupy indices 0 through 4.","5","6","4","3"],["arrays",3,"What is a[1] for int a[]={2,4,6}?",1,"Index 1 selects the second element.","2","4","6","1"],["strings",1,"Which byte ends a C string?",0,"The terminating null character has value zero.","Zero","Space","Newline","A digit 0"],["strings",2,"How many bytes are in char s[]=\"cat\"?",2,"Three letters and the terminator occupy four bytes.","2","3","4","5"],["strings",3,"What is strlen(\"hi\")?",1,"strlen counts characters before the terminator.","1","2","3","4"],["functions",1,"What does return 3; do in an int function?",1,"return sends the value back to the caller.","Prints 3","Returns 3","Calls main","Declares an integer"],["functions",2,"Which return type means no value?",3,"A void function returns no value.","char","float","int","void"],["functions",3,"For int twice(int x){return x+x;} what is twice(4)?",2,"The parameter receives 4 and the function returns 4+4.","2","4","8","16"],["sorting",1,"Which pair is out of ascending order?",1,"9 is greater than 2.","1,2","9,2","3,4","0,8"],["sorting",2,"Which sort repeatedly swaps adjacent out-of-order elements?",0,"Bubble sort compares neighbors.","Bubble","Selection","Merge","Counting"],["sorting",3,"After sorting {7,2,4} in ascending order, what is a[1]?",2,"The order is 2,4,7.","2","7","4","1"],["binary-search",1,"What does standard binary search require?",2,"Ordering allows discarding half.","Odd length","Unique values","Sorted data","Positive values"],["binary-search",2,"For low=0 and high=6, what is the middle index?",1,"(0+6)/2 is 3.","2","3","4","6"],["binary-search",3,"In ascending order, if a[mid] < target, where next?",0,"All earlier values are too small.","Right half","Left half","Stop","Same index"],["recursion",1,"What stops recursive calls?",1,"A base case returns directly.","Loop","Base case","Header","Pointer"],["recursion",2,"What does factorial(4) return?",2,"4 times 3 times 2 times 1.","4","12","24","16"],["recursion",3,"Which call moves positive n toward zero?",0,"Subtract one each time.","f(n-1)","f(n)","f(n+1)","f(n*2)"],["trees",1,"Which node has no parent in a rooted tree?",2,"The root starts the tree.","Child","Sibling","Root","Edge"],["trees",2,"Maximum children per binary tree node?",1,"Left and right children.","1","2","3","4"],["trees",3,"Access left through a valid struct Node *p",0,"Arrow accesses a member through a pointer.","p->left","p.left","p:left","p#left"],["tree-dfs",1,"When does preorder visit the root?",0,"Root comes before both children.","First","Last","Never","After left"],["tree-dfs",2,"Which traversal visits left, root, right?",1,"Inorder places root between subtrees.","Preorder","Inorder","Postorder","Level order"],["tree-dfs",3,"Which structure simulates recursive DFS?",2,"Calls return in last-in first-out order.","Queue","Counter","Stack","Heap"]],titles=["C: find maximum in an array","C: reverse an array","C: rotate an array","C: prefix sums","C: bubble sort","C: selection sort","C: insertion sort","C: merge sorted arrays","C: binary search target","C: first occurrence","C: lower bound","C: search rotated array","C: recursive factorial","C: recursive digit sum","C: recursive power","C: Tower of Hanoi","C: count struct tree nodes","C: tree height","C: count leaves","C: balanced tree","C: preorder traversal","C: inorder traversal","C: postorder traversal","C: root-to-leaf sum"],ids=[...new Set(bank.map(q=>q[0]))],algs=['arrays','sorting','binary-search','recursion','trees','tree-dfs']
+const deps={conditions:['variables'],loops:['conditions'],arrays:['variables'],strings:['arrays'],functions:['variables'],sorting:['arrays'],'binary-search':['sorting'],trees:['recursion'],'tree-dfs':['trees','recursion']}
+const names=['Workspace','Dashboard','History','Study plan','Progress'],key='cp-compass.web.1'
+const $=id=>document.getElementById(id),nameOf=id=>id==='tree-dfs'?'Tree DFS':id[0].toUpperCase()+id.slice(1).replace('-',' '),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let state={rows:[],base:0},topic='variables',page=0,filter='all',answers={},feedback='',draft='#include <stdio.h>\n\nint main(void) {\n    int a[] = {4, 7, 2, 9};\n    printf("%d\\n", a[2]);\n    return 0;\n}\n'
+function setWarning(id,text){
+ $(id).textContent=text
+ $('message').hidden=!$('message').textContent
+}
+function warn(t){setWarning('progressWarning',t)}
+function draftWarning(t){setWarning('draftWarning',t)}
+warn('')
+let sessionOnly=false
+function syncProgress(){
+ if(sessionOnly)return true
+ let raw
+ try{raw=localStorage.getItem(key)}catch{sessionOnly=true;warn('Storage unavailable. Changes will last only for this session.');return true}
+ try{
+  const s=raw===null?{rows:[],base:0}:JSON.parse(raw)
+  if(!Array.isArray(s.rows)||s.rows.length>1000||![0,24].includes(s.base)||s.base>s.rows.length||
+     !s.rows.every(a=>ids.includes(a.id)&&typeof a.title==='string'&&typeof a.ok==='boolean'))throw Error()
+  state=s
+  return true
+ }catch{warn('Saved history is unreadable. Reset progress to start again.');return false}
+}
+const draftKey=key+'.draft'
+let savedDraft=null,unsaved=false
+try{
+ savedDraft=localStorage.getItem(draftKey)
+ draft=savedDraft??draft
+}catch{draftWarning('Use Download to keep a copy of your draft.')}
+function showDraft(){
+ const editor=$('code')
+ if(!editor)return
+ if(editor.value!==draft)editor.value=draft
+ $('lines').textContent=draft.split('\n').length+' lines · C source'
+ $('tips').textContent='Choose Review code to check the current draft.'
+}
+function storeDraft(){
+ try{
+  const current=localStorage.getItem(draftKey)
+  if(current!==savedDraft&&current!==draft){
+   unsaved=true
+   draftWarning('Another tab saved a different draft. Download this copy before reloading to see the other version.')
+   return
+  }
+  localStorage.setItem(draftKey,draft)
+  savedDraft=draft
+  unsaved=false
+  draftWarning('')
+ }catch{
+  unsaved=true
+  draftWarning('Draft could not be saved. Use Download to keep a copy.')
+ }
+}
+syncProgress()
+window.addEventListener('storage',event=>{
+ if(event.key===draftKey&&event.newValue!==null&&!unsaved){
+  if(document.activeElement===$('code')&&document.hasFocus()&&draft!==event.newValue){
+   unsaved=true
+   draftWarning('Another tab changed the draft. Download your copy before reloading.')
+  }else{
+   draft=savedDraft=event.newValue
+   showDraft()
+  }
+ }
+ if(event.key===key||event.key===null){
+  if(syncProgress()){
+   if(!sessionOnly)warn('')
+   if(page!==0)draw()
+  }
+ }
+})
+function save(next){
+ state=next
+ try{localStorage.setItem(key,JSON.stringify(state));sessionOnly=false;warn('')}
+ catch{sessionOnly=true;warn('Storage unavailable. Changes will last only for this session.')}
+}
+const rows=id=>state.rows.filter(a=>a.id===id)
+function score(id,data=state.rows){let r=data.filter(a=>!id||a.id===id);return r.length?100*r.filter(a=>a.ok).length/r.length:null}
+const pct=n=>n===null?'N/A':+n.toFixed(1)+'%',practice=id=>'<button class="primary" onclick="start(\''+id+'\')">Practice '+nameOf(id)+'</button>'
+function start(id){
+ topic=id;answers={};feedback='';go(0)
+ if(matchMedia('(max-width:830px)').matches)$('quiz').parentElement.scrollIntoView({block:'start'})
+}
+function go(i){page=i;draw();window.scrollTo(0,0)}
+function options(selected){return ids.map(id=>'<option value="'+id+'" '+(selected===id?'selected':'')+'>'+nameOf(id)+'</option>').join('')}
+function draw(){
+ document.querySelector('nav').innerHTML=names.map((n,i)=>'<button class="'+(page===i?'active':'')+'" onclick="go('+i+')">'+n+'</button>').join('')
+ let html='<div class="label">C practice &nbsp; / &nbsp; '+names[page]+'</div>'
+ if(page===0){
+ html+='<h1>Practice C</h1><p>Try an idea in the editor, then check your understanding with three questions.</p><div class="grid"><div><section><div class="row"><b>main.c</b><div class="row"><button id="openFile">Open .c</button><input id="upload" hidden type="file" accept=".c,.h,.txt"><button onclick="download()">Download</button></div></div><textarea spellcheck="false" aria-label="C code editor" id="code"></textarea><div class="row"><small id="lines"></small><button class="primary" onclick="review()">Review code</button></div></section><article><h2>Code tips</h2><p id="tips">Check for repeated lines and common C mistakes. Review uses text patterns and does not run your program.</p></article></div><article><div class="row between"><h2>Topic quiz</h2><select aria-label="Quiz topic" onchange="start(this.value)">'+options(topic)+'</select></div><div id="quiz"></div></article></div>'
+ }else if(page===1){
+ html+='<h1>Mastery dashboard</h1><article class="row between"><strong>'+state.rows.length+' attempts</strong><strong>'+state.rows.filter(a=>a.ok).length+' correct</strong><strong>'+pct(score())+' accuracy</strong></article><div class="cards">'
+ for(const id of ids){let n=score(id);html+='<article><div class="row between"><h2>'+nameOf(id)+'</h2><b>'+pct(n)+'</b></div>'+(n===null?'': '<progress max="100" value="'+n+'"></progress>')+'<p>'+rows(id).length+' attempts · '+(n===null?'Unassessed':n>=75?'Strong':n>=50?'Developing':'Needs practice')+'</p>'+practice(id)+'</article>'}
+ html+='</div>'
+ }else if(page===2){
+ let r=filter==='all'?state.rows:rows(filter)
+ html+='<h1>Practice history</h1><article><select aria-label="Filter history" onchange="filter=this.value;draw()"><option value="all">All topics</option>'+options(filter)+'</select> &nbsp; '+r.length+' attempts'+(r.length?r.slice().reverse().map(a=>'<hr><div class="row between"><div><small>'+nameOf(a.id)+'</small><br>'+esc(a.title)+'</div>'+(a.ok?'<b class="good">Correct</b>':'<b class="bad">Incorrect</b>')+'</div>').join(''):'<p>No attempts yet. Start in Workspace.</p>')+'</article>'
+ }else if(page===3){
+ const order=new Set()
+ function visit(id){for(let p of deps[id]||[])visit(p);if((score(id)??0)<70)order.add(id)}
+ ids.slice().sort((a,b)=>(score(a)??101)-(score(b)??101)).forEach(visit)
+ html+='<h1>Your next steps</h1><p>Reach 70% to clear a study step. Start with the supporting topics first.</p><div class="cards">'+([...order].slice(0,3).map((id,i)=>'<article><div class="label">Step '+(i+1)+'</div><h2>'+nameOf(id)+'</h2><p>'+(score(id)===null?'Take your first quiz':pct(score(id))+' so far')+'</p>'+practice(id)+'</article>').join('')||'All study targets reached!')+'</div><br><article><h2>Prerequisite map & gaps</h2><p>Variables → Conditions → Loops<br>Variables → Arrays → Strings<br>Variables → Functions<br>Arrays → Sorting → Binary search<br>Recursion → Trees → Tree DFS</p>'
+ for(let id of ids){let gaps=[...new Set((deps[id]||[]).flatMap(function chain(p){return [p,...(deps[p]||[]).flatMap(chain)]}))].filter(p=>(score(p)??0)<70)
+ if(score(id)!==null&&score(id)<70&&gaps.length)html+='<hr>Before '+nameOf(id)+', revisit '+gaps.map(p=>nameOf(p)+' ('+pct(score(p))+')').join(', ')}
+ html+='</article>'
+ }else{
+ html+='<h1>Progress comparison</h1><p>Starting scores come from the demo student. Changes are in percentage points.</p><article>'
+ for(let id of ids){let a=score(id,state.rows.slice(0,state.base)),b=score(id);html+='<div class="row between"><b>'+nameOf(id)+'</b><span>'+pct(a)+' → '+pct(b)+'</span><small>'+(a===null?'No starting score':(b>a?'+':'')+(+(b-a).toFixed(1))+' points')+'</small></div><hr>'}
+ html+='</article>'
+ }
+ $('view').innerHTML=html
+ if(!page){
+ const c=$('code');c.value=draft
+ $('lines').textContent=draft.split('\n').length+' lines · C source'
+ c.oninput=()=>{
+  draft=c.value
+  showDraft()
+  storeDraft()
+ }
+ $('openFile').onclick=()=>$('upload').click()
+ $('upload').onchange=async e=>{
+  const file=e.target.files[0]
+  e.target.value=''
+  if(!file||!confirm('Replace the current draft with this file?'))return
+  const before=draft
+  try{
+   const text=await file.text()
+   if(!c.isConnected||before!==draft)return
+   c.value=text;c.oninput()
+  }catch{draftWarning('File could not be opened. Your draft is still available.')}
+ }
+ quiz()
+ }
+}
+function quiz(){
+ const qs=bank.filter(q=>q[0]===topic)
+ $('quiz').innerHTML=feedback||'<form id="test">'+qs.map((q,i)=>'<hr><b>'+(i+1)+'. '+esc(q[2])+'</b>'+q.slice(5).map((s,j)=>'<label class="answer"><input required type="radio" name="q'+i+'" '+(answers[i]===j?'checked':'')+' onchange="answers['+i+']='+j+'"> '+esc(s)+'</label>').join('')).join('')+'<button class="primary">Check answers</button></form>'
+ if(!feedback)$('test').onsubmit=e=>{
+ e.preventDefault()
+ if(feedback)return
+ if(!syncProgress())return
+ if(state.rows.length>997)return alert('This quiz needs three free spaces in the 1,000-attempt history.')
+ const batch=qs.map((q,i)=>({id:topic,title:q[2],ok:answers[i]===q[3]}))
+ save({...state,rows:state.rows.concat(batch)})
+ feedback='<hr><h2>'+batch.filter(a=>a.ok).length+' of 3 correct</h2>'+qs.map((q,i)=>'<hr><b>'+esc(q[2])+'</b><p class="'+(batch[i].ok?'good':'bad')+'">'+(batch[i].ok?'Correct':'Incorrect')+' · '+esc(q[5+q[3]])+'</p>'+esc(q[4])).join('')+'<hr><button onclick="start(topic)">Try again</button> <button class="primary" onclick="go(1)">Dashboard</button>'
+ quiz();$('quiz').scrollIntoView({block:'nearest'})
+ }
+}
+function review(){
+ let notes=[],last='',repeat=0,pendingDo=0
+ draft.replace(/\/\*[\s\S]*?(?:\*\/|$)|\/\/[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g,s=>s.replace(/[^\n]/g,' ')).split('\n').forEach((line,i)=>{
+ let s=line.trim(),add=t=>notes.push('Line '+(i+1)+' · '+t)
+ repeat=s===last?repeat+1:1;last=s
+ if(repeat===3&&s.endsWith(';'))add('Three similar statements. Could a loop express this more clearly?')
+ if(/\bif\s*\([^)]*[^=!<>]=[^=]/.test(s))add('Check the assignment in this condition. Use == to compare values.')
+ if(/\bgets\s*\(/.test(s))add('Use fgets with the buffer size to limit input.')
+ if(/\bdo\b/.test(s))pendingDo++
+ const endsDo=pendingDo>0&&/\bwhile\s*\(.*\)\s*;$/.test(s)
+ if(endsDo)pendingDo--
+ if(!endsDo&&/^(for|while)\s*\((?:[^()]|\([^()]*\))*\)\s*;$/.test(s))add('Check whether this loop should have an empty body.')
+ })
+ $('tips').textContent=notes.join('\n')||'No matching patterns found. Compile and test your program to check its behavior.'
+ $('tips').style.whiteSpace='pre-line'
+}
+function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([draft],{type:'text/plain'}));a.download='main.c';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('demo').onclick=()=>{if(confirm('Replace your practice history with 24 example attempts?')){save({rows:titles.map((title,i)=>({title,id:algs[Math.floor(i/4)],ok:i%4<[1,1,0,3,2,1][Math.floor(i/4)]})),base:24});feedback='';answers={};filter='all';go(1)}}
+$('reset').onclick=()=>{if(confirm('Clear all scores and history? Your C draft will stay saved.')){save({rows:[],base:0});answers={};feedback='';filter='all';go(1)}}
+draw()
+</script></html>
