@@ -1,3 +1,8 @@
+The problem statement is problem statement-1
+ADAPTIVE CP MASTERY AND LEARNING-path intelligence ENGINE
+find why a coder struggles- and build the path to fix it 
+
+
 # CP Compass
 
 Practise C programming with 33 quiz questions across 11 topics, from variables to tree traversal. Use the browser workspace while writing C, or open the Java desktop edition.
